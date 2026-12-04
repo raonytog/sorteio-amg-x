@@ -288,9 +288,49 @@
   backBtn.addEventListener("click", () => {
     drawnNameEl.textContent = "";
     setError(errorMessage, codeInput, "");
+    if (window.location.hash || window.location.search) {
+      history.replaceState(null, "", window.location.pathname);
+    }
     showScreen(loginScreen, false);
     codeInput.focus();
   });
+
+  function getDirectLink(code) {
+    const base = `${window.location.origin}${window.location.pathname}`;
+    return `${base}#${code}`;
+  }
+
+  async function tryAutoRevealFromUrl() {
+    const hashCode = window.location.hash.replace(/^#/, "").trim();
+    const queryCode =
+      new URLSearchParams(window.location.search).get("c") ||
+      new URLSearchParams(window.location.search).get("code") ||
+      "";
+    const rawCode = (hashCode || queryCode).toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+    if (rawCode.length !== CODE_LENGTH) {
+      codeInput.focus();
+      return;
+    }
+
+    codeInput.value = rawCode;
+    setLoading(submitBtn, true, codeInput);
+    try {
+      const targetName = await lookupAndDecrypt(rawCode);
+      if (!targetName) {
+        setError(errorMessage, codeInput, "Código inválido no link. Verifique e tente novamente.");
+        codeInput.focus();
+        return;
+      }
+      drawnNameEl.textContent = targetName;
+      codeInput.value = "";
+      showScreen(resultScreen, false);
+    } catch (err) {
+      setError(errorMessage, codeInput, err.message || "Erro ao verificar o link.");
+    } finally {
+      setLoading(submitBtn, false, codeInput);
+    }
+  }
 
   // Fluxo de Login Admin
   openAdminBtn.addEventListener("click", () => {
@@ -401,12 +441,12 @@
         codeBtn.type = "button";
         codeBtn.className = "code-chip";
         codeBtn.textContent = member.code;
-        codeBtn.title = "Clique para copiar o código";
+        codeBtn.title = "Clique para copiar o link direto";
         codeBtn.addEventListener("click", async () => {
           try {
-            await navigator.clipboard.writeText(member.code);
+            await navigator.clipboard.writeText(getDirectLink(member.code));
             codeBtn.classList.add("copied");
-            codeBtn.textContent = "COPIADO";
+            codeBtn.textContent = "LINK COPIADO";
             setTimeout(() => {
               codeBtn.classList.remove("copied");
               codeBtn.textContent = member.code;
@@ -484,18 +524,18 @@
 
   copyCodesBtn.addEventListener("click", async () => {
     if (!adminSession) return;
-    const lines = ["🎄 Códigos do Amigo Secreto:\n"];
+    const lines = ["🎄 Links individuais do Amigo Secreto:\n"];
     for (const fam of adminSession.families) {
       lines.push(`${fam.name}:`);
       for (const m of fam.members) {
-        lines.push(`- ${m.name}: ${m.code}`);
+        lines.push(`- ${m.name}: ${getDirectLink(m.code)}`);
       }
       lines.push("");
     }
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
       const original = copyCodesBtn.textContent;
-      copyCodesBtn.textContent = "✅ Códigos copiados!";
+      copyCodesBtn.textContent = "✅ Links copiados!";
       setTimeout(() => {
         copyCodesBtn.textContent = original;
       }, 1800);
@@ -737,5 +777,5 @@
   }
 
   initSnow();
-  codeInput.focus();
+  tryAutoRevealFromUrl();
 })();
