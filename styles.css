@@ -83,6 +83,14 @@ body {
   display: none !important;
 }
 
+.auto-reveal #login-screen {
+  display: none !important;
+}
+
+.auto-reveal #loading-screen {
+  display: block !important;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;

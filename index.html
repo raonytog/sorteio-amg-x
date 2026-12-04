@@ -7,12 +7,29 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <script>
+    (function () {
+      var hash = (window.location.hash || "").replace(/^#/, "").trim();
+      var params = new URLSearchParams(window.location.search);
+      var q = (params.get("c") || params.get("code") || "").trim();
+      var code = (hash || q).toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (code.length === 6) {
+        document.documentElement.classList.add("auto-reveal");
+      }
+    })();
+  </script>
 </head>
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <main id="main-container" class="container">
+    <!-- Tela de carregamento para link direto -->
+    <section id="loading-screen" class="card hidden" aria-live="polite">
+      <div class="gift-icon" aria-hidden="true">🎁</div>
+      <h1 class="title">Abrindo sorteio...</h1>
+      <p class="subtitle">Aguarde um instante enquanto revelamos quem você tirou.</p>
+    </section>
     <!-- Tela 1: Acesso com código secreto -->
     <section id="login-screen" class="card" aria-labelledby="login-title">
       <div class="badge" aria-hidden="true">🎄 Fim de Ano</div>
@@ -177,6 +194,6 @@
     </section>
   </main>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

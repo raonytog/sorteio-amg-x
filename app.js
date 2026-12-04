@@ -21,6 +21,7 @@
 
   // Elementos principais
   const mainContainer = document.getElementById("main-container");
+  const loadingScreen = document.getElementById("loading-screen");
   const loginScreen = document.getElementById("login-screen");
   const resultScreen = document.getElementById("result-screen");
   const adminLoginScreen = document.getElementById("admin-login-screen");
@@ -122,7 +123,7 @@
 
   async function loadDrawData(force = false) {
     if (cachedData && !force) return cachedData;
-    const response = await fetch("data.json", { cache: "no-store" });
+    const response = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) {
       throw new Error("Não foi possível carregar os dados do sorteio.");
     }
@@ -204,7 +205,8 @@
 
   // Controle de telas
   function showScreen(screenEl, wide = false) {
-    [loginScreen, resultScreen, adminLoginScreen, adminScreen].forEach((el) => {
+    document.documentElement.classList.remove("auto-reveal");
+    [loadingScreen, loginScreen, resultScreen, adminLoginScreen, adminScreen].forEach((el) => {
       el.classList.toggle("hidden", el !== screenEl);
     });
     mainContainer.classList.toggle("container-wide", wide);
@@ -309,15 +311,17 @@
     const rawCode = (hashCode || queryCode).toUpperCase().replace(/[^A-Z0-9]/g, "");
 
     if (rawCode.length !== CODE_LENGTH) {
+      showScreen(loginScreen, false);
       codeInput.focus();
       return;
     }
 
-    codeInput.value = rawCode;
-    setLoading(submitBtn, true, codeInput);
+    showScreen(loadingScreen, false);
     try {
       const targetName = await lookupAndDecrypt(rawCode);
       if (!targetName) {
+        showScreen(loginScreen, false);
+        codeInput.value = rawCode;
         setError(errorMessage, codeInput, "Código inválido no link. Verifique e tente novamente.");
         codeInput.focus();
         return;
@@ -326,11 +330,12 @@
       codeInput.value = "";
       showScreen(resultScreen, false);
     } catch (err) {
+      showScreen(loginScreen, false);
       setError(errorMessage, codeInput, err.message || "Erro ao verificar o link.");
-    } finally {
-      setLoading(submitBtn, false, codeInput);
     }
   }
+
+  window.addEventListener("hashchange", tryAutoRevealFromUrl);
 
   // Fluxo de Login Admin
   openAdminBtn.addEventListener("click", () => {
