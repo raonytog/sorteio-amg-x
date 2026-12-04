@@ -576,7 +576,7 @@
   redrawBtn.addEventListener("click", async () => {
     if (!adminSession) return;
     const confirmed = window.confirm(
-      "Deseja refazer o sorteio agora?\n\nSerão gerados novos pares (sem mesma família e sem ciclos curtos) e novos códigos de 6 caracteres."
+      "Deseja refazer o sorteio agora?\n\nSerão gerados novos pares (sem auto-sorteio, sem mesma família e sem sub-ciclos), mantendo os mesmos links e códigos de todos os participantes."
     );
     if (!confirmed) return;
 
@@ -587,19 +587,35 @@
       const iterations = dataJson.iterations || 200000;
 
       const flat = [];
+      const existingCodes = new Map();
+      const usedCodes = new Set();
       for (const fam of families) {
         for (const m of fam.members) {
           flat.push({ name: m.name, familyId: fam.id, familyName: fam.name });
+          if (m.code) {
+            existingCodes.set(m.name, m.code);
+            usedCodes.add(m.code);
+          }
         }
       }
 
       const order = generateValidFamilyCycleBrowser(flat);
-      const usedCodes = new Set();
       const participants = order.map((p, idx) => ({
         ...p,
         target: order[(idx + 1) % order.length].name,
-        code: generateUniqueCode(usedCodes),
+        code: existingCodes.get(p.name) || generateUniqueCode(usedCodes),
       }));
+
+      // Verificação explícita das regras antes de criptografar
+      const familyOf = new Map(participants.map((p) => [p.name, p.familyId]));
+      for (const p of participants) {
+        if (p.name === p.target) {
+          throw new Error("Erro interno: auto-sorteio detectado.");
+        }
+        if (familyOf.get(p.name) === familyOf.get(p.target)) {
+          throw new Error("Erro interno: sorteio dentro da mesma família detectado.");
+        }
+      }
 
       const byName = new Map(participants.map((p) => [p.name, p]));
       const newFamilies = families.map((fam) => ({
