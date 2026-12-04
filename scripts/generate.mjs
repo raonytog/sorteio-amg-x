@@ -150,9 +150,9 @@ function encryptAesGcm(secret, payloadObj, minPadLen = PADDED_BYTE_LENGTH) {
   };
 }
 
-function encryptParticipantEntry(code, target, lookupSalt) {
+function encryptParticipantEntry(code, giver, target, lookupSalt) {
   const lookupId = pbkdf2Sync(code, lookupSalt, PBKDF2_ITERATIONS, 32, "sha256").toString("hex");
-  const enc = encryptAesGcm(code, { target }, PADDED_BYTE_LENGTH);
+  const enc = encryptAesGcm(code, { giver, target }, PADDED_BYTE_LENGTH);
   return {
     id: lookupId,
     ...enc,
@@ -310,7 +310,7 @@ async function main() {
 
   const lookupSalt = randomBytes(16);
   const encryptedEntries = shuffleCrypto(
-    participants.map((p) => encryptParticipantEntry(p.code, p.target, lookupSalt))
+    participants.map((p) => encryptParticipantEntry(p.code, p.name, p.target, lookupSalt))
   );
 
   const encryptedAdmin = encryptAesGcm(

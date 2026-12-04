@@ -32,6 +32,7 @@
   const codeInput = document.getElementById("code-input");
   const submitBtn = document.getElementById("submit-btn");
   const errorMessage = document.getElementById("error-message");
+  const resultLabelEl = document.getElementById("result-label");
   const drawnNameEl = document.getElementById("drawn-name");
   const backBtn = document.getElementById("back-btn");
   const openAdminBtn = document.getElementById("open-admin-btn");
@@ -247,7 +248,16 @@
     if (!entry) return null;
 
     const payload = await decryptAesGcm(code, entry, iterations);
-    return payload.target;
+    return { giver: payload.giver || "", target: payload.target };
+  }
+
+  function showRevealResult(result) {
+    resultLabelEl.textContent = result.giver
+      ? `${result.giver}, você tirou...`
+      : "Você tirou...";
+    drawnNameEl.textContent = result.target;
+    codeInput.value = "";
+    showScreen(resultScreen, false);
   }
 
   codeInput.addEventListener("input", () => {
@@ -270,16 +280,14 @@
     setLoading(submitBtn, true, codeInput);
 
     try {
-      const targetName = await lookupAndDecrypt(code);
-      if (!targetName) {
+      const result = await lookupAndDecrypt(code);
+      if (!result || !result.target) {
         setError(errorMessage, codeInput, "Código inválido. Verifique e tente novamente.");
         codeInput.focus();
         codeInput.select();
         return;
       }
-      drawnNameEl.textContent = targetName;
-      codeInput.value = "";
-      showScreen(resultScreen, false);
+      showRevealResult(result);
     } catch (err) {
       setError(errorMessage, codeInput, err.message || "Erro ao verificar o código.");
     } finally {
@@ -318,17 +326,15 @@
 
     showScreen(loadingScreen, false);
     try {
-      const targetName = await lookupAndDecrypt(rawCode);
-      if (!targetName) {
+      const result = await lookupAndDecrypt(rawCode);
+      if (!result || !result.target) {
         showScreen(loginScreen, false);
         codeInput.value = rawCode;
         setError(errorMessage, codeInput, "Código inválido no link. Verifique e tente novamente.");
         codeInput.focus();
         return;
       }
-      drawnNameEl.textContent = targetName;
-      codeInput.value = "";
-      showScreen(resultScreen, false);
+      showRevealResult(result);
     } catch (err) {
       showScreen(loginScreen, false);
       setError(errorMessage, codeInput, err.message || "Erro ao verificar o link.");
@@ -609,7 +615,12 @@
       const entries = [];
       for (const p of shuffleCrypto(participants)) {
         const idBytes = await deriveBits(p.code, lookupSalt, iterations, 256);
-        const enc = await encryptAesGcm(p.code, { target: p.target }, iterations, PADDED_BYTE_LENGTH);
+        const enc = await encryptAesGcm(
+          p.code,
+          { giver: p.name, target: p.target },
+          iterations,
+          PADDED_BYTE_LENGTH
+        );
         entries.push({ id: bytesToHex(idBytes), ...enc });
       }
 
