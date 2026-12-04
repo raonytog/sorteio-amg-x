@@ -12,7 +12,7 @@
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-  <main class="container">
+  <main id="main-container" class="container">
     <!-- Tela 1: Acesso com código secreto -->
     <section id="login-screen" class="card" aria-labelledby="login-title">
       <div class="badge" aria-hidden="true">🎄 Fim de Ano</div>
@@ -44,6 +44,12 @@
           <span class="btn-spinner" aria-hidden="true"></span>
         </button>
       </form>
+
+      <div class="card-footer">
+        <button id="open-admin-btn" type="button" class="link-subtle">
+          🔒 Área do administrador
+        </button>
+      </div>
     </section>
 
     <!-- Tela 2: Resultado (APENAS o nome da pessoa sorteada) -->
@@ -55,6 +61,119 @@
       <button id="back-btn" type="button" class="btn-secondary">
         Voltar e ocultar
       </button>
+    </section>
+
+    <!-- Tela 3: Login do Administrador (Owner) -->
+    <section id="admin-login-screen" class="card hidden" aria-labelledby="admin-login-title">
+      <div class="badge" aria-hidden="true">🔐 Owner</div>
+      <h1 id="admin-login-title" class="title">Painel Admin</h1>
+      <p class="subtitle">
+        Digite a senha de administrador para gerenciar o sorteio e visualizar as famílias.
+      </p>
+
+      <form id="admin-login-form" class="form" novalidate autocomplete="off">
+        <label for="admin-password-input" class="label">Senha do administrador</label>
+        <div class="password-wrapper">
+          <input
+            id="admin-password-input"
+            name="adminPassword"
+            type="password"
+            placeholder="Digite a senha"
+            autocomplete="current-password"
+            required
+            aria-describedby="admin-error-message"
+          />
+          <button
+            id="toggle-admin-pw-btn"
+            type="button"
+            class="icon-btn"
+            aria-label="Mostrar ou ocultar senha"
+            title="Mostrar ou ocultar senha"
+          ></button>
+        </div>
+
+        <p id="admin-error-message" class="error-message" role="alert" aria-live="polite"></p>
+
+        <button id="admin-submit-btn" type="submit" class="btn-primary">
+          <span class="btn-text">Entrar no painel</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <div class="card-footer">
+        <button id="admin-login-back-btn" type="button" class="link-subtle">
+          ← Voltar para o sorteio
+        </button>
+      </div>
+    </section>
+
+    <!-- Tela 4: Painel do Administrador -->
+    <section id="admin-screen" class="card card-admin hidden" aria-labelledby="admin-title">
+      <header class="admin-header">
+        <div>
+          <div class="badge" aria-hidden="true">🔐 Owner</div>
+          <h1 id="admin-title" class="title admin-title">Painel do Administrador</h1>
+          <p id="admin-meta" class="admin-meta"></p>
+        </div>
+        <button id="admin-logout-btn" type="button" class="btn-secondary btn-sm">
+          Sair
+        </button>
+      </header>
+
+      <div class="admin-toolbar">
+        <button id="redraw-btn" type="button" class="btn-primary btn-sm">
+          <span class="btn-text">🎲 Refazer sorteio</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+        <button id="copy-codes-btn" type="button" class="btn-secondary btn-sm">
+          📋 Copiar códigos
+        </button>
+        <button id="hide-all-btn" type="button" class="btn-secondary btn-sm">
+          🙈 Ocultar todos
+        </button>
+      </div>
+
+      <!-- Barra exibida após refazer o sorteio -->
+      <div id="publish-banner" class="publish-banner hidden" role="status">
+        <div class="publish-banner-head">
+          <strong>Novo sorteio gerado!</strong>
+          <span>Os novos códigos já estão prontos abaixo. Para atualizar o site no GitHub Pages, baixe o arquivo <code>data.json</code> ou publique direto via API do GitHub.</span>
+        </div>
+        <div class="publish-actions">
+          <button id="download-data-btn" type="button" class="btn-primary btn-sm">
+            ⬇️ Baixar data.json
+          </button>
+          <button id="toggle-gh-publish-btn" type="button" class="btn-secondary btn-sm">
+            🚀 Publicar direto no GitHub
+          </button>
+        </div>
+
+        <form id="gh-publish-form" class="gh-publish-form hidden" autocomplete="off">
+          <div class="gh-grid">
+            <div>
+              <label for="gh-repo-input" class="label">Repositório (usuario/repo)</label>
+              <input id="gh-repo-input" type="text" value="raonytog/votacao-natal" required />
+            </div>
+            <div>
+              <label for="gh-branch-input" class="label">Branch</label>
+              <input id="gh-branch-input" type="text" value="main" required />
+            </div>
+          </div>
+          <div>
+            <label for="gh-token-input" class="label">GitHub Personal Access Token (permissão Contents: Read &amp; Write)</label>
+            <input id="gh-token-input" type="password" placeholder="github_pat_..." required />
+          </div>
+          <div class="gh-submit-row">
+            <button id="gh-publish-submit-btn" type="submit" class="btn-primary btn-sm">
+              <span class="btn-text">Enviar data.json para o GitHub</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+            <span id="gh-publish-status" class="gh-status" role="status"></span>
+          </div>
+        </form>
+      </div>
+
+      <div id="admin-families-list" class="families-grid"></div>
     </section>
   </main>
 
